@@ -15,6 +15,13 @@ JF.VERSION = "0.2.0";
 // can't open MPEG-TS, and its screen's natural way round is landscape.
 JF.lunacy = !!window.LunacyNative;
 
+// Running on LuneOS (or another Chromium-based webOS) rather than legacy webOS.
+// Its media player reaches https servers itself, and LuneOS's legacy node
+// services hang when a command arrives without an activity, so the relay is
+// neither needed nor usable there. Lunacy gives pages the TouchPad's user
+// agent, so it never matches.
+JF.chromium = !JF.lunacy && /\bChrome\/\d+/.test(navigator.userAgent || "");
+
 JF.log = function(msg) {
 	console.log("[jellyfin] " + msg);
 };
@@ -754,8 +761,9 @@ JF.api = {
 				// CopyTimestamps: without it the server decodes a film with text
 				// subtitles from its beginning before sending anything.
 				// Lunacy's WebView can't open MPEG-TS ("DEMUXER_ERROR_COULD_NOT_OPEN",
-				// error 4); there the server sends fragmented MP4, a single stream as well.
-				{Container: JF.lunacy ? "mp4" : "ts", Type: "Video", VideoCodec: "h264", AudioCodec: "aac", Protocol: "http",
+				// error 4), and neither can LuneOS's Chromium player; there the server sends
+				// fragmented MP4, a single stream as well.
+				{Container: JF.lunacy || JF.chromium ? "mp4" : "ts", Type: "Video", VideoCodec: "h264", AudioCodec: "aac", Protocol: "http",
 					Context: "Streaming", MaxAudioChannels: "2", CopyTimestamps: true}
 			],
 			CodecProfiles: [

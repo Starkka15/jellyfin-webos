@@ -25,6 +25,10 @@ enyo.kind({
 		if (JF.lunacy && /^https:/i.test(url || "")) {
 			return false;
 		}
+		// So does LuneOS's, and its legacy service framework cannot run the relay.
+		if (JF.chromium) {
+			return false;
+		}
 		// Keep account credentials and LAN bridge capabilities out of media logs.
 		return /^https?:/i.test(url || "") && !/^http:\/\/127\.0\.0\.1(?::|\/)/i.test(url || "");
 	},
